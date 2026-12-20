@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>پنل مدیریت آتی‌نما</title>
+<style>
+:root{--navy:#172554;--blue:#3157d5;--bg:#f4f6fb;--ink:#172033;--muted:#758098;--line:#e7eaf1;--green:#15966a;--red:#d94b55}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:linear-gradient(115deg,#172554,#3157d5);color:white;padding:25px max(22px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:45px;height:45px;border-radius:14px;background:#ffffff20;display:grid;place-items:center;font-size:23px}h1{font-size:20px;margin:0 0 5px}header p{margin:0;color:#dce5ff;font-size:12px}
+.wrap{max-width:1180px;margin:26px auto;padding:0 18px}.notice{background:#fff8e8;border:1px solid #f3dfaa;color:#76551a;border-radius:13px;padding:13px 16px;font-size:13px;line-height:2;margin-bottom:20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}.stat,.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:8px}
+.layout{display:grid;grid-template-columns: minmax(0,1.5fr) minmax(290px,.8fr);gap:18px}.panel h2{font-size:16px;margin:0 0 16px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #dfe4ed;border-radius:10px;font:inherit;font-size:13px;background:#fff;color:var(--ink);outline:none}input:focus,textarea:focus,select:focus{border-color:var(--blue)}label{display:block;font-size:12px;color:#59647a;margin:12px 0 7px}
+button,.filebtn{border:0;border-radius:10px;padding:11px 15px;font:inherit;font-size:12px;cursor:pointer;background:var(--blue);color:white}.secondary{background:#eef2ff;color:#2948ad}.danger{background:#fff0f0;color:var(--red)}.dark{background:#172554}.filebtn input{display:none}
+.course{display:flex;align-items:center;gap:12px;border:1px solid var(--line);padding:12px;border-radius:12px;margin:9px 0}.thumb{width:62px;height:55px;object-fit:cover;border-radius:9px;background:#eef2f8}.courseinfo{min-width:0;flex:1}.courseinfo b{display:block;font-size:13px;margin-bottom:5px}.courseinfo small{color:var(--muted)}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{padding:8px 10px}.empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:13px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.wide{grid-column:1/-1}.muted{color:var(--muted);font-size:11px;line-height:1.9}.formbuttons{display:flex;gap:8px;margin-top:17px}
+#toast{position:fixed;bottom:20px;left:20px;background:#172554;color:white;padding:12px 18px;border-radius:10px;display:none;font-size:13px;box-shadow:0 8px 30px #15244a30}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.course{align-items:flex-start;flex-wrap:wrap}.actions{width:100%}}@media(max-width:480px){.stats{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr}.wide{grid-column:auto}}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">آ</div><div><h1>پنل مدیریت آتی‌نما</h1><p>مدیریت دوره‌های آموزشی</p></div></div><a href="/" style="color:white;font-size:12px">بازگشت به سایت ↗</a></header>
+<main class="wrap">
+<div class="notice"><b>توجه:</b> این نسخه، ابزار آماده‌سازی و نگهداری فهرست دوره‌ها در همین مرورگر است. هنوز به سایت عمومی و حساب امن مدیر متصل نیست؛ اطلاعات را با «خروجی گرفتن» ذخیره کن. برای انتشار خودکار و ورود امن، اتصال یک سرویس پشتیبان لازم است.</div>
+<section class="stats"><div class="stat"><small>کل دوره‌ها</small><strong id="total">۰</strong></div><div class="stat"><small>دوره‌های فعال</small><strong id="active">۰</strong></div><div class="stat"><small>دوره‌های غیرفعال</small><strong id="inactive">۰</strong></div></section>
+<div class="layout">
+<section class="panel"><h2>فهرست دوره‌ها</h2><div class="toolbar"><input id="search" placeholder="جست‌وجوی نام دوره..." style="flex:1;min-width:170px"><button class="secondary" id="export">دریافت فایل دوره‌ها</button><label class="filebtn secondary" style="margin:0">بارگذاری فایل<input id="import" type="file" accept=".json,application/json"></label></div><div id="list"></div></section>
+<section class="panel"><h2 id="formTitle">افزودن دوره جدید</h2><form id="courseForm"><input type="hidden" id="courseId"><div class="formgrid">
+<div class="wide"><label for="title">نام دوره *</label><input id="title" required maxlength="120" placeholder="مثلاً دوره هوش و استعداد تحلیلی"></div>
+<div><label for="price">قیمت (تومان)</label><input id="price" inputmode="numeric" placeholder="مثلاً ۵۰۰۰۰۰"></div>
+<div><label for="discount">قیمت با تخفیف (اختیاری)</label><input id="discount" inputmode="numeric" placeholder="مثلاً ۴۰۰۰۰۰"></div>
+<div><label for="category">دسته‌بندی</label><select id="category"><option>ابتدایی</option><option>متوسطه اول</option><option>تیزهوشان</option><option>سایر</option></select></div>
+<div><label for="status">وضعیت نمایش</label><select id="status"><option value="true">فعال</option><option value="false">غیرفعال</option></select></div>
+<div class="wide"><label for="image">آدرس تصویر دوره (اختیاری)</label><input id="image" type="url" placeholder="https://..."></div>
+<div class="wide"><label for="description">توضیحات</label><textarea id="description" rows="3" placeholder="توضیح کوتاه درباره دوره"></textarea></div>
+<div class="wide"><label for="url">لینک اطلاعات یا ثبت‌نام (اختیاری)</label><input id="url" type="url" placeholder="https://..."></div>
+</div><div class="formbuttons"><button type="submit" id="save">ذخیره دوره</button><button type="button" class="secondary" id="reset">پاک کردن فرم</button></div><p class="muted">اطلاعات با ذخیره، در حافظه همین مرورگر باقی می‌ماند. برای نگهداری یا انتقال، فایل JSON را دریافت کن.</p></form></section>
+</div></main><div id="toast"></div>
+<script>
+const KEY='atinama_admin_courses_v1';let courses=[];
+const $=id=>document.getElementById(id);
+function load(){try{courses=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(courses))courses=[]}catch{courses=[]}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(courses));render();toast('اطلاعات در همین مرورگر ذخیره شد.')}
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function money(n){return n?Number(String(n).replace(/[^0-9]/g,'')).toLocaleString('fa-IR')+' تومان':'قیمت ثبت نشده'}
+function render(){const q=$('search').value.trim().toLowerCase(),shown=courses.filter(c=>(c.title||'').toLowerCase().includes(q));$('total').textContent=courses.length.toLocaleString('fa-IR');$('active').textContent=courses.filter(c=>c.active).length.toLocaleString('fa-IR');$('inactive').textContent=courses.filter(c=>!c.active).length.toLocaleString('fa-IR');
+$('list').innerHTML=shown.length?shown.map(c=>'<article class="course"><img class="thumb" src="'+esc(c.image||'')+'" onerror="this.style.visibility=\'hidden\'" alt=""><div class="courseinfo"><b>'+esc(c.title)+'</b><small>'+esc(c.category||'')+' · '+money(c.discount||c.price)+' · '+(c.active?'فعال':'غیرفعال')+'</small></div><div class="actions"><button class="secondary" data-edit="'+c.id+'">ویرایش</button><button class="secondary" data-toggle="'+c.id+'">'+(c.active?'غیرفعال‌کردن':'فعال‌کردن')+'</button><button class="danger" data-delete="'+c.id+'">حذف</button></div></article>').join(''):'<div class="empty">هنوز دوره‌ای ثبت نشده است.<br>از فرم کنار صفحه اولین دوره را اضافه کن.</div>'}
+function reset(){ $('courseForm').reset();$('courseId').value='';$('formTitle').textContent='افزودن دوره جدید';$('save').textContent='ذخیره دوره'}
+$('courseForm').addEventListener('submit',e=>{e.preventDefault();const id=$('courseId').value||String(Date.now()),old=courses.find(c=>c.id===id);const item={id,title:$('title').value.trim(),price:$('price').value,discount:$('discount').value,category:$('category').value,active:$('status').value==='true',image:$('image').value.trim(),description:$('description').value.trim(),url:$('url').value.trim()};if(!item.title)return;if(old)courses=courses.map(c=>c.id===id?item:c);else courses.unshift(item);persist();reset()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.edit||b.dataset.toggle||b.dataset.delete,c=courses.find(x=>x.id===id);if(!c)return;if(b.dataset.edit){$('courseId').value=c.id;for(const k of ['title','price','discount','category','image','description','url'])$(k).value=c[k]||'';$('status').value=String(!!c.active);$('formTitle').textContent='ویرایش دوره';$('save').textContent='ثبت تغییرات';window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})}else if(b.dataset.toggle){c.active=!c.active;persist()}else if(b.dataset.delete&&confirm('این دوره حذف شود؟')){courses=courses.filter(x=>x.id!==id);persist()}});
+$('reset').onclick=reset;$('search').oninput=render;
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify({site:'آتی‌نما',exportedAt:new Date().toISOString(),courses},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='atinama-courses.json';a.click();URL.revokeObjectURL(a.href);toast('فایل دوره‌ها دریافت شد.')};
+$('import').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text()),arr=Array.isArray(d)?d:d.courses;if(!Array.isArray(arr))throw Error();if(!confirm('فهرست فعلی با اطلاعات این فایل جایگزین شود؟'))return;courses=arr.map((c,i)=>({...c,id:String(c.id||Date.now()+i),active:c.active!==false}));persist()}catch{alert('فایل معتبر نیست. فایل JSON خروجی همین پنل را انتخاب کن.')}e.target.value=''};
+load();render();
+</script></body></html>
