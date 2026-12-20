@@ -2209,4 +2209,25 @@
 
 
 
+
+<!-- آتی‌نما: نمایش دوره‌های مدیریت‌شده از courses.json -->
+<script>
+(async function(){
+ try {
+  const response=await fetch('/courses.json?v='+Date.now());
+  if(!response.ok) return;
+  const courses=await response.json();
+  const section=document.querySelector('#course_j .row');
+  if(!section || !Array.isArray(courses)) return;
+  const active=courses.filter(c=>c.active!==false);
+  if(!active.length) return;
+  section.innerHTML=active.map(c=>{
+   const esc=s=>String(s||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+   const href=esc(c.url||'#'), title=esc(c.title), img=esc(c.image||'');
+   return '<div class="col-xl-6 wow fadeInUp"><div class="course-three__item"><div><div class="course-three__thumb"><a href="'+href+'"><img alt="'+title+'" title="'+title+'" src="'+img+'"></a></div><div class="course-three__content"><h3 class="course-three__title"><a href="'+href+'">'+title+'</a></h3><p>'+esc(c.description||'')+'</p><div class="course-three__bottom"><div class="course-three__author"><h5 class="course-three__author__name">حسین عابدی</h5></div><div class="course-three__meta"><div class="course-three__meta__price center"><span>'+esc(c.price)+' تومان</span></div></div></div><small>'+esc(c.category||'')+'</small></div></div></div></div>';
+  }).join('');
+ } catch(e) { console.warn('courses.json در دسترس نیست',e); }
+})();
+</script>
+
 </body></html>
