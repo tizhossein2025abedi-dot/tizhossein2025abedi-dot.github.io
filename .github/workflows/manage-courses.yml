@@ -2,16 +2,24 @@ name: مدیریت دوره‌های آتی‌نما
 on:
   workflow_dispatch:
     inputs:
+      action:
+        description: کار موردنظر
+        required: true
+        type: choice
+        options:
+          - save
+          - delete
+        default: save
       title:
-        description: عنوان دوره
+        description: عنوان دوره (برای حذف هم عنوان دقیق را وارد کن)
         required: true
         type: string
       price:
-        description: قیمت به تومان
-        required: true
+        description: قیمت به تومان (برای حذف لازم نیست)
+        required: false
         type: string
       image:
-        description: آدرس تصویر (اختیاری)
+        description: آدرس مستقیم تصویر (اختیاری)
         required: false
         type: string
       url:
@@ -35,12 +43,13 @@ on:
 permissions:
   contents: write
 jobs:
-  save-course:
+  manage-course:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: افزودن یا به‌روزرسانی دوره
+      - name: ثبت، ویرایش یا حذف دوره
         env:
+          ACTION: ${{ inputs.action }}
           TITLE: ${{ inputs.title }}
           PRICE: ${{ inputs.price }}
           IMAGE: ${{ inputs.image }}
@@ -54,11 +63,14 @@ jobs:
           path = pathlib.Path("courses.json")
           data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
           title = os.environ["TITLE"].strip()
-          slug = re.sub(r"[^\w-]+", "-", title, flags=re.UNICODE).strip("-") or "course"
-          item = {"id": slug, "title": title, "price": os.environ["PRICE"], "image": os.environ["IMAGE"], "url": os.environ["URL"], "description": os.environ["DESCRIPTION"], "category": os.environ["CATEGORY"], "active": os.environ["ACTIVE"].lower() == "true"}
-          data = [x for x in data if x.get("id") != slug]
-          data.append(item)
-          path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          slug = re.sub(r"[^\\w-]+", "-", title, flags=re.UNICODE).strip("-") or "course"
+          if os.environ["ACTION"] == "delete":
+              data = [x for x in data if x.get("id") != slug]
+          else:
+              item = {"id": slug, "title": title, "price": os.environ["PRICE"], "image": os.environ["IMAGE"], "url": os.environ["URL"], "description": os.environ["DESCRIPTION"], "category": os.environ["CATEGORY"], "active": os.environ["ACTIVE"].lower() == "true"}
+              data = [x for x in data if x.get("id") != slug]
+              data.append(item)
+          path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
           PY
       - name: انتشار تغییرات
         run: |
